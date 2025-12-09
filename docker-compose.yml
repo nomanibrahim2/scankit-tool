@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  juice-shop:
+    image: bkimminich/juice-shop
+    container_name: juice-shop
+    ports:
+      - "3000:3000"
+    networks:
+      - vulnerable-net
+
+  scanner:
+    build: .
+    container_name: scankit
+    volumes:
+      - ./samples:/app/samples
+      - ./local_targets.txt:/app/local_targets.txt
+    networks:
+      - vulnerable-net
+    depends_on:
+      - juice-shop
+    # Keep container running for exec usage or run a specific command
+    command: ["scan", "--help"]
+
+networks:
+  vulnerable-net:
+    driver: bridge
+    internal: true # Isolate somewhat
